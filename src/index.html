@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d35">
+  <meta name="description" content="Taylor Simulation — 수식을 입력하고, 100차까지의 테일러 다항식과 근사 오차를 탐구하는 인터랙티브 테일러 급수 시뮬레이션.">
+  <meta property="og:title" content="Taylor Simulation · 테일러 급수 시뮬레이션">
+  <meta property="og:description" content="함수와 테일러 다항식의 근사를 직접 비교하고 탐구하세요.">
+  <meta property="og:type" content="website">
+  <title>Taylor Simulation · 테일러 급수 시뮬레이션</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./mathlive-static.css"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Taylor Simulation 처음으로"><img src="./favicon.svg" width="36" height="36" alt=""><span>Taylor<span class="brand-light"> Simulation</span></span></a>
+    <span class="header-description">테일러 급수 시뮬레이션</span>
+    <div class="header-actions"><button id="helpButton" class="button subtle">입력 도움말</button><button id="shareButton" class="button outline">링크 공유</button></div>
+  </header>
+  <main>
+    <section class="intro"><div class="eyebrow">함수와 다항식 사이</div><h1>한 점에서, 함수를 펼치다.</h1><p>수식을 입력하고 차수를 움직여 보세요. 근사가 가까워지는 과정을 직접 볼 수 있어요.</p></section>
+    <section class="input-card" aria-label="함수 입력">
+      <div class="input-top"><label for="formula">탐구할 함수 <span class="math-label">f(x)</span></label><div class="segmented" role="group" aria-label="입력 방식"><button id="visualMode" class="active" aria-pressed="true">수식 편집기</button><button id="textMode" aria-pressed="false">간편 입력</button></div></div>
+      <form id="functionForm">
+        <div class="formula-row"><div class="fx-prefix">f(x) =</div><div class="editor-wrap"><math-field id="formula" aria-label="탐구할 함수 수식" math-virtual-keyboard-policy="manual">\sin x</math-field><input id="textFormula" class="text-formula" aria-label="탐구할 함수 간편 입력" value="sin x" placeholder="예: 2x sin x + e^(-x^2)" autocomplete="off" spellcheck="false" hidden></div><button type="submit" id="computeButton" class="button primary compute">그래프 그리기</button></div>
+        <div class="symbol-toolbar" id="symbolToolbar" aria-label="수학 기호 입력 도구">
+          <span class="toolbar-caption">기호 입력</span>
+          <button type="button" data-insert="\frac{#0}{#?}" title="분수" aria-label="분수 입력"><span class="frac-symbol"><i>□</i><i>□</i></span></button>
+          <button type="button" data-insert="{#0}^{#?}" title="거듭제곱" aria-label="거듭제곱 입력">□<sup>□</sup></button>
+          <button type="button" data-insert="\sqrt{#0}" title="제곱근" aria-label="제곱근 입력">√□</button>
+          <button type="button" data-insert="\sqrt[#?]{#0}" title="n제곱근" aria-label="n제곱근 입력"><sup>□</sup>√□</button>
+          <button type="button" data-insert="\left|#0\right|" title="절댓값" aria-label="절댓값 입력">|□|</button>
+          <span class="toolbar-divider"></span>
+          <button type="button" data-insert="\sin\left(#0\right)" title="사인">sin</button><button type="button" data-insert="\cos\left(#0\right)" title="코사인">cos</button><button type="button" data-insert="\tan\left(#0\right)" title="탄젠트">tan</button>
+          <button type="button" data-insert="\ln\left(#0\right)" title="자연로그">ln</button><button type="button" data-insert="\log_{#?}\left(#0\right)" title="밑을 지정하는 로그" aria-label="밑이 있는 로그 입력">log<sub>□</sub></button><button type="button" data-insert="e^{#0}" title="지수함수">e<sup>□</sup></button>
+          <span class="toolbar-divider"></span><button type="button" data-insert="\pi" title="원주율">π</button><button type="button" data-insert="\left(#0\right)" title="괄호">(□)</button><button type="button" id="keyboardButton" class="keyboard-button" aria-label="수학 가상 키보드 열기" title="전체 수학 키보드">⌨</button>
+        </div>
+      </form>
+      <div class="input-bottom"><div id="interpreted" class="interpreted" aria-live="polite">읽은 수식 확인 중…</div><div class="examples" aria-label="예제 함수"><span>예제</span><button data-example="sin x" class="selected">sin x</button><button data-example="e^x">eˣ</button><button data-example="1/(1+x^2)">1/(1+x²)</button><button data-example="ln(1+x)">ln(1+x)</button><button data-example="tan x">tan x</button></div></div>
+      <div id="inputError" class="message error" role="alert" hidden></div>
+    </section>
+    <div class="workspace">
+      <aside class="control-card">
+        <div class="card-heading"><h2>근사 설정</h2><span class="small-tag">Tₙ(x)</span></div>
+        <label class="field-label" for="center">전개점 <span>a</span></label><div class="center-field"><span>x =</span><input id="center" value="0" aria-label="테일러 전개점" autocomplete="off" spellcheck="false"><button id="applyCenter" class="button small">적용</button></div><p class="field-help">0, 1/2, pi/4처럼 입력할 수 있어요.</p>
+        <div class="degree-heading"><label class="field-label" for="degree">다항식 차수 <span>n</span></label><div class="degree-stepper"><button id="minus" aria-label="차수 감소">−</button><input id="degreeNumber" type="number" min="0" max="100" value="5" aria-label="다항식 차수 값"><button id="plus" aria-label="차수 증가">+</button></div></div>
+        <input id="degree" class="degree-range" type="range" min="0" max="100" value="5"><div class="range-labels"><span>0차</span><span>50차</span><span>100차</span></div>
+        <button id="playButton" class="play-button"><span class="play-icon">▶</span><span id="playLabel">차수 자동 재생</span></button>
+        <div class="control-divider"></div>
+        <label class="field-label" for="radius">x축 반경 <span>a ±</span></label><div class="radius-row"><input id="radius" type="number" min="0.0001" max="1000" step="0.1" value="3.1416" aria-label="전개점 중심 x축 반경"><div class="zoom-buttons"><button id="zoomIn" aria-label="x축 축소">−</button><button id="zoomOut" aria-label="x축 확대">+</button></div></div>
+        <label class="field-label select-label" for="yMode">y축 표시 범위</label><select id="yMode"><option value="robust">자동 · 극단값 제외</option><option value="full">자동 · 전체 표본</option><option value="manual">직접 지정</option></select>
+        <div id="manualY" class="manual-y" hidden><label>최소<input id="yMin" type="number" value="-2" step="any"></label><label>최대<input id="yMax" type="number" value="2" step="any"></label></div>
+        <label class="check-row"><input type="checkbox" id="errorToggle"><span>절대오차 그래프 보기</span></label>
+        <button id="resetButton" class="reset-button">화면 초기화</button>
+        <p class="control-note">차수가 바뀌어도 축 범위는 유지돼요.<br>같은 구간에서 근사를 비교해 보세요.</p>
+      </aside>
+      <section class="plot-card" aria-label="원함수와 테일러 근사 그래프">
+        <div class="plot-header"><div><div class="eyebrow">함수의 모양, 근사의 변화</div><h2 id="plotTitle">사인 함수의 테일러 근사</h2></div><button id="downloadButton" class="icon-button" title="그래프 PNG 저장" aria-label="그래프 PNG 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg></button></div>
+        <div class="plot-legend"><span><i class="legend-line original"></i>원함수 f(x)</span><span><i class="legend-line taylor"></i>테일러 다항식 Tₙ(x)</span><span class="center-legend"><i></i>전개점</span></div>
+        <div class="canvas-wrap" id="canvasWrap"><canvas id="graph" role="img" aria-label="원함수와 테일러 다항식 비교 그래프"></canvas><div id="hoverTip" class="hover-tip" hidden></div><div id="loadingOverlay" class="loading-overlay" hidden>테일러 계수를 계산하고 있어요…</div></div>
+        <div id="errorGraphWrap" class="error-graph-wrap" hidden><div class="error-heading">절대오차 <span>|f(x) − Tₙ(x)| · 로그 눈금</span></div><canvas id="errorGraph" role="img" aria-label="절대오차 그래프"></canvas></div>
+        <div class="plot-footer"><span id="calculationStatus">계산 준비 중</span><span>드래그로 이동 · 스크롤로 확대</span></div>
+        <div id="domainNote" class="domain-note" hidden></div>
+      </section>
+    </div>
+    <section class="polynomial-card"><div class="polynomial-heading"><div><div class="eyebrow">지금 보고 있는 다항식</div><h2 id="polynomialTitle">5차 테일러 다항식</h2></div><button id="copyButton" class="button outline">수식 복사</button></div><div id="polynomial" class="polynomial" aria-live="polite"></div><details id="coefficientDetails"><summary>계수 표 보기 <span>cₖ = f⁽ᵏ⁾(a) / k!</span></summary><div class="table-scroll"><table><thead><tr><th>차수 k</th><th>계수 cₖ</th><th>항</th></tr></thead><tbody id="coefficientTable"></tbody></table></div></details><p class="math-note">수치는 부동소수점 근삿값이에요. 차수를 높여도 수렴반경 밖에서는 원함수에 가까워지지 않을 수 있어요.</p></section>
+    <section class="insight-strip"><div class="insight-symbol">Σ</div><div><h2>가까운 곳에서 시작해, 조금씩 넓게.</h2><p>전개점 근처를 먼저 관찰해 보세요. <b>tan x</b>는 a = 0에서 |x| &lt; π/2, <b>1/(1+x²)</b>는 |x| &lt; 1에서 테일러 급수가 수렴해요.</p></div></section>
+  </main>
+  <footer class="site-footer"><span>Taylor Simulation <span>·</span> 테일러 급수 시뮬레이션</span><span>브라우저에서 계산 · 라디안 기준</span></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="helpDialog"><div class="dialog-top"><h2>수식, 이렇게 입력해 보세요.</h2><button id="closeHelp" class="icon-button" aria-label="도움말 닫기">×</button></div><p>수식 편집기에서 분수·지수·루트 버튼을 누르고 빈칸을 채우세요. <kbd>Tab</kbd>으로 다음 빈칸으로 이동할 수 있어요.</p><table class="help-table"><thead><tr><th>입력</th><th>뜻</th></tr></thead><tbody><tr><td>2x, (x+1)(x−1)</td><td>곱셈 기호 생략</td></tr><tr><td>x^2, x**2, x²</td><td>거듭제곱</td></tr><tr><td>sin x, sin(2x), sin^2 x</td><td>사인, 합성함수, 사인의 제곱</td></tr><tr><td>pi, π, e</td><td>원주율과 자연상수</td></tr><tr><td>ln x, log(x), log(x, 2)</td><td>자연로그, 밑이 2인 로그</td></tr><tr><td>sqrt(x), root(3, x), |x|</td><td>제곱근, 세제곱근, 절댓값</td></tr></tbody></table><p>sin·cos·tan 및 역수 함수, 쌍곡함수, exp·ln·sqrt·abs·asin·acos·atan을 조합할 수 있어요. 모든 각도는 라디안이에요.</p><p class="help-note">변수는 x 하나를 사용해요. 애매한 입력은 괄호로 묶고, 아래의 ‘읽은 수식’을 확인하세요. 적분·미분 명령, 행렬, 일반 자연어 질의는 지원하지 않아요.</p><p class="help-note">자동 y축은 원함수 표본의 5~95백분위를 기준으로 하므로 좁은 봉우리가 잘릴 수 있어요. ‘전체 표본’ 또는 ‘직접 지정’으로 바꿀 수 있어요. 점근선 표시는 표본 기반 추정이에요.</p><p class="help-note">전개점에서 정의되지 않거나 이 구현이 처리하지 못하는 비해석적 식은 계산할 수 없어요. 수식 편집: <a href="https://mathlive.io/" target="_blank" rel="noopener">MathLive</a> (MIT). Wolfram Alpha와 별개의 도구예요.</p></dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
