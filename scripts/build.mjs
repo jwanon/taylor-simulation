@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import {mkdir,copyFile,cp,writeFile} from 'node:fs/promises';
+await mkdir('dist',{recursive:true});
+await build({entryPoints:['src/app.js'],bundle:true,outfile:'dist/app.js',format:'esm',minify:true,target:['es2022'],legalComments:'eof'});
+await build({entryPoints:['src/worker.js'],bundle:true,outfile:'dist/worker.js',format:'esm',minify:true,target:['es2022']});
+for(const name of ['index.html','style.css','favicon.svg'])await copyFile('src/'+name,'dist/'+name);
+await copyFile('node_modules/mathlive/mathlive-static.css','dist/mathlive-static.css');
+await copyFile('node_modules/mathlive/LICENSE.txt','dist/MATHLIVE-LICENSE.txt');
+await cp('node_modules/mathlive/fonts','dist/fonts',{recursive:true});
+await cp('node_modules/mathlive/sounds','dist/sounds',{recursive:true});
+await writeFile('dist/.nojekyll','');
+console.log('Built self-contained static app in dist/');
