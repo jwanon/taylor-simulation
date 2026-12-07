@@ -30,11 +30,11 @@ export function parse(input, allowX=true) {
     const lower=rest.toLowerCase();
     const name=known.find(n=>lower.startsWith(n));
     if(name){tokens.push({type:'name',value:aliases[name]||name});position+=name.length;continue;}
-    throw new Error(`“${rest.slice(0,12)}” 부분을 읽을 수 없어요. 변수는 x를 사용해 주세요.`);
+    throw new Error(`“${rest.slice(0,12)}” 부분을 읽을 수 없습니다. 변수는 x를 사용해 주세요.`);
   }
   tokens.push({type:'end'});let at=0,depth=0;
   const peek=()=>tokens[at];
-  const take=type=>{if(peek().type!==type) throw new Error(type===')'?'닫는 괄호 )가 필요해요.':`“${type}” 부분을 확인해 주세요.`);return tokens[at++];};
+  const take=type=>{if(peek().type!==type) throw new Error(type===')'?'닫는 괄호 )가 필요합니다.':`“${type}” 부분을 확인해 주세요.`);return tokens[at++];};
   const constant=v=>({type:'constant',value:v});
   const binary=(op,left,right)=>({type:'binary',op,left,right});
   const call=(name,args)=>({type:'function',name,args});
@@ -48,7 +48,7 @@ export function parse(input, allowX=true) {
     return value;
   }
   function primary(){
-    if(++depth>80)throw new Error('괄호가 너무 깊어요. 수식을 조금 줄여 주세요.');
+    if(++depth>80)throw new Error('괄호가 너무 깊습니다. 수식을 조금 줄여 주세요.');
     let result; const token=peek();
     if(token.type==='number'){at++;if(!Number.isFinite(token.value))throw new Error('숫자가 너무 큽니다.');result=constant(token.value);}
     else if(token.type==='+'||token.type==='-'){at++;const v=expression(25); result=token.type==='-'?{type:'negate',arg:v}:v;}
@@ -92,7 +92,7 @@ export function parse(input, allowX=true) {
     return left;
   }
   const tree=expression(0);
-  if(peek().type!=='end')throw new Error('닫히지 않은 괄호나 불필요한 기호가 있어요.');
+  if(peek().type!=='end')throw new Error('닫히지 않은 괄호나 불필요한 기호가 있습니다.');
   return tree;
 }
 
@@ -125,13 +125,13 @@ export function coefficients(tree,a,n=MAX_DEGREE){
   const scale=(u,v)=>u.map(x=>x*v);
   const mul=(u,v)=>{const c=zero();for(let k=0;k<=n;k++)for(let j=0;j<=k;j++)c[k]+=u[j]*v[k-j];return c;};
   const divide=(u,v)=>{
-    if(v[0]===0)throw new Error('전개점에서 분모가 0이에요. 전개점을 바꿔 주세요.');
+    if(v[0]===0)throw new Error('전개점에서 분모가 0입니다. 전개점을 바꿔 주세요.');
     const c=zero();for(let k=0;k<=n;k++){let value=u[k];for(let j=1;j<=k;j++)value-=v[j]*c[k-j];c[k]=value/v[0];}return c;
   };
   const derivative=u=>u.map((_,k)=>k<n?(k+1)*u[k+1]:0);
   const integral=(u,c0)=>{const c=zero();c[0]=c0;for(let k=1;k<=n;k++)c[k]=u[k-1]/k;return c;};
   const exponential=u=>{const c=constant(Math.exp(u[0]));for(let k=1;k<=n;k++){for(let j=1;j<=k;j++)c[k]+=j*u[j]*c[k-j];c[k]/=k;}return c;};
-  const logarithm=u=>{if(!(u[0]>0))throw new Error('로그의 진수는 전개점에서 양수여야 해요.');return integral(divide(derivative(u),u),Math.log(u[0]));};
+  const logarithm=u=>{if(!(u[0]>0))throw new Error('로그의 진수는 전개점에서 양수여야 합니다.');return integral(divide(derivative(u),u),Math.log(u[0]));};
   const trig=(u,hyperbolic=false)=>{
     const s=constant(hyperbolic?Math.sinh(u[0]):Math.sin(u[0]));
     const c=constant(hyperbolic?Math.cosh(u[0]):Math.cos(u[0]));
@@ -143,7 +143,7 @@ export function coefficients(tree,a,n=MAX_DEGREE){
       while(count){if(count%2)result=mul(result,base);count=Math.floor(count/2);if(count)base=mul(base,base);}
       return v[0]<0?divide(constant(1),result):result;
     }
-    if(!(u[0]>0))throw new Error('분수·변수 지수의 밑은 전개점에서 양수여야 해요.');
+    if(!(u[0]>0))throw new Error('분수·변수 지수의 밑은 전개점에서 양수여야 합니다.');
     return exponential(mul(v,logarithm(u)));
   };
   function visit(node){
@@ -169,17 +169,17 @@ export function coefficients(tree,a,n=MAX_DEGREE){
       const base=args[1];
       return base[0]<0&&Math.abs(u[0]%2)===1?scale(pow(scale(base,-1),constant(1/u[0])),-1):pow(base,constant(1/u[0]));
     }
-    if(name==='abs'){if(u[0]===0)throw new Error('절댓값 내부가 0인 점은 이 버전에서 전개하지 않아요.');return scale(u,Math.sign(u[0]));}
+    if(name==='abs'){if(u[0]===0)throw new Error('절댓값 내부가 0인 점은 지원하지 않습니다.');return scale(u,Math.sign(u[0]));}
     if(name==='atan')return integral(divide(derivative(u),add(constant(1),mul(u,u))),Math.atan(u[0]));
     if(name==='asin'||name==='acos'){
-      if(!(Math.abs(u[0])<1))throw new Error('역삼각함수 내부 값은 전개점에서 -1과 1 사이여야 해요.');
+      if(!(Math.abs(u[0])<1))throw new Error('역삼각함수 내부 값은 전개점에서 -1과 1 사이여야 합니다.');
       const d=divide(derivative(u),pow(add(constant(1),mul(u,u),-1),constant(0.5)));
       return integral(name==='acos'?scale(d,-1):d,name==='acos'?Math.acos(u[0]):Math.asin(u[0]));
     }
     throw new Error('지원하지 않는 함수입니다.');
   }
   const result=visit(tree);
-  if(result.some(v=>!Number.isFinite(v)))throw new Error('계수가 수치 범위를 벗어났어요. 전개점이나 함수를 바꿔 주세요.');
+  if(result.some(v=>!Number.isFinite(v)))throw new Error('계수가 수치 범위를 벗어났습니다. 전개점이나 함수를 바꿔 주세요.');
   return result;
 }
 
