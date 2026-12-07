@@ -112,7 +112,7 @@ function polynomialText(){
 function update(){
   $('degree').value=state.n;$('degreeNumber').value=state.n;
   $('polynomialTitle').textContent=`${state.n}차 테일러 다항식`;
-  const name=plain(state.tree);$('plotTitle').textContent=name==='sin(x)'?'사인 함수의 테일러 근사':name==='cos(x)'?'코사인 함수의 테일러 근사':name==='tan(x)'?'탄젠트 함수의 테일러 근사':`${state.n}차 테일러 근사 함수`;
+  const name=plain(state.tree);$('plotTitle').textContent=name==='sin(x)'?'사인 함수의 테일러 근사':name==='cos(x)'?'코사인 함수의 테일러 근사':name==='tan(x)'?'탄젠트 함수의 테일러 근사':`${state.n}차 테일러 근사`;
   $('calculationStatus').textContent=state.ms?`계수 101개 · ${state.ms<1?'< 1':Math.round(state.ms)} ms에 계산`:'계수 캐시 재사용 · 0~100차 준비 완료';
   math($('polynomial'),polynomialLatex());
   if($('coefficientDetails').open)updateTable();
