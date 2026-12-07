@@ -48,19 +48,19 @@ async function compute(){
     const source=currentInput();const tree=parse(source);const aSource=$('center').value.trim()||'0';
     const a=scalar(parse(aSource,false),0);
     if(!Number.isFinite(a)||Math.abs(a)>1e8)throw new Error('전개점에는 절댓값이 1억 이하인 유한한 실수를 입력해 주세요.');
-    if(!Number.isFinite(scalar(tree,a)))throw new Error('전개점에서 원함수가 유한한 실수로 정의되지 않아요.');
+    if(!Number.isFinite(scalar(tree,a)))throw new Error('전개점에서 원함수가 유한한 실수로 정의되지 않습니다.');
     const id=++state.request,key=plain(tree)+'@'+rawFormat(a);state.worker?.terminate();
     if(cache.has(key)){const saved=cache.get(key);useComputed(tree,a,aSource,saved.c,0,source);return;}
     loading(true);showError('');
     const worker=new Worker(new URL('./worker.js',document.baseURI),{type:'module'});state.worker=worker;
-    const timeout=setTimeout(()=>{if(id!==state.request)return;worker.terminate();loading(false);showError('계산 시간이 길어 중단했어요. 수식을 조금 줄여 다시 시도해 주세요.');},10000);
+    const timeout=setTimeout(()=>{if(id!==state.request)return;worker.terminate();loading(false);showError('계산 시간이 길어 중단했습니다. 수식을 조금 줄여 다시 시도해 주세요.');},10000);
     worker.onmessage=event=>{
       clearTimeout(timeout);if(event.data.id!==state.request)return;worker.terminate();
       if(event.data.error){loading(false);showError(event.data.error);return;}
       if(cache.size>=8)cache.delete(cache.keys().next().value);
       cache.set(key,{c:event.data.c});useComputed(tree,a,aSource,event.data.c,event.data.ms,source);
     };
-    worker.onerror=()=>{clearTimeout(timeout);worker.terminate();if(id===state.request){loading(false);showError('계산기를 시작하지 못했어요. 페이지를 새로고침해 주세요.');}};
+    worker.onerror=()=>{clearTimeout(timeout);worker.terminate();if(id===state.request){loading(false);showError('계산기를 시작하지 못했습니다. 페이지를 새로고침해 주세요.');}};
     worker.postMessage({id,tree,a});
   }catch(error){loading(false);showError(error.message);}
 }
@@ -73,7 +73,7 @@ function resample(){
   if(state.yMode==='manual'){
     const low=Number($('yMin').value),high=Number($('yMax').value);
     if(Number.isFinite(low)&&Number.isFinite(high)&&low<high)state.limits=[low,high];
-    else notify('y축 최소값은 최대값보다 작아야 해요.');
+    else notify('y축 최소값은 최대값보다 작아야 합니다.');
   }else{
     const values=state.ys.filter(Number.isFinite).sort((a,b)=>a-b);
     let lo,hi;
@@ -84,7 +84,7 @@ function resample(){
   }
   const invalid=state.ys.filter(v=>!Number.isFinite(v)).length;
   const note=$('domainNote');note.hidden=invalid===0;
-  note.textContent='실수로 정의되지 않거나 값이 너무 큰 구간은 그래프에서 제외했어요.';
+  note.textContent='실수로 정의되지 않거나 값이 너무 큰 구간은 그래프에서 제외했습니다.';
   $('radius').value=Number(state.radius.toPrecision(6));
 }
 function numberLatex(value){
@@ -225,19 +225,19 @@ $('coefficientDetails').addEventListener('toggle',updateTable);
 $('helpButton').onclick=()=>$('helpDialog').showModal();$('closeHelp').onclick=()=>$('helpDialog').close();
 $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog')){const r=$('helpDialog').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('helpDialog').close();}});
 async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{return false;}}
-$('copyButton').onclick=async()=>{if(await copy(polynomialText()))notify('현재 다항식을 복사했어요.');else notify('복사 권한을 사용할 수 없어요. 아래 수식을 직접 선택해 주세요.');};
+$('copyButton').onclick=async()=>{if(await copy(polynomialText()))notify('현재 다항식을 복사했습니다.');else notify('복사 권한을 사용할 수 없습니다. 아래 수식을 직접 선택해 주세요.');};
 $('shareButton').onclick=async()=>{
   if(!state.tree)return;
   const p=new URLSearchParams({f:plain(state.tree),a:state.aSource,n:String(state.n),r:String(state.radius),v:String(state.view),y:state.yMode,e:state.showError?'1':'0'});
   if(state.yMode==='manual'){p.set('lo',$('yMin').value);p.set('hi',$('yMax').value);}
   const url=location.origin+location.pathname+'#'+p.toString();
-  if(await copy(url))notify('함수와 설정을 담은 링크를 복사했어요.');else{history.replaceState(null,'','#'+p.toString());notify('주소창의 링크를 복사해 공유할 수 있어요.');}
+  if(await copy(url))notify('함수와 설정을 담은 링크를 복사했습니다.');else{history.replaceState(null,'','#'+p.toString());notify('주소창의 링크를 복사해 공유할 수 있습니다.');}
 };
 $('downloadButton').onclick=()=>{
   if(!state.c)return;
   const canvas=$('graph'),out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height+130;
   const ctx=out.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,out.width,out.height);ctx.fillStyle='#184532';ctx.font='bold 24px sans-serif';ctx.fillText(`Taylor Simulation · degree ${state.n} · a = ${state.aSource}`,35,40);ctx.font='18px sans-serif';ctx.fillText(plain(state.tree).slice(0,100),35,72);ctx.drawImage(canvas,0,90);
-  const link=document.createElement('a');link.download='taylor-simulation.png';link.href=out.toDataURL('image/png');link.click();notify('그래프 이미지를 저장했어요.');
+  const link=document.createElement('a');link.download='taylor-simulation.png';link.href=out.toDataURL('image/png');link.click();notify('그래프 이미지를 저장했습니다.');
 };
 const canvas=$('graph');let dragging=null;
 canvas.addEventListener('pointerdown',event=>{if(!state.c)return;dragging={x:event.clientX,view:state.view};canvas.setPointerCapture(event.pointerId);state.hover=null;$('hoverTip').hidden=true;});
