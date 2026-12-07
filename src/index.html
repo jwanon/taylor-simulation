@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#123d35">
   <meta name="description" content="Taylor Simulation — 수식을 입력하고, 100차까지의 테일러 다항식과 근사 오차를 탐구하는 인터랙티브 테일러 급수 시뮬레이션.">
   <meta property="og:title" content="Taylor Simulation · 테일러 급수 시뮬레이션">
-  <meta property="og:description" content="함수와 테일러 다항식의 근사를 직접 비교하고 탐구하세요.">
+  <meta property="og:description" content="함수와 테일러 다항식의 근사를 눈으로 비교하고 탐구하세.">
   <meta property="og:type" content="website">
   <title>Taylor Series · 테일러 급수 시뮬레이션</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -55,7 +55,7 @@
         <p class="control-note">차수가 변해도 축 범위는 유지된다.<br>같은 구간에서 근사를 비교할 수 있다.</p>
       </aside>
       <section class="plot-card" aria-label="원함수와 테일러 근사 그래프">
-        <div class="plot-header"><div><div class="eyebrow">함수의 모양, 근사의 변화</div><h2 id="plotTitle">사인 함수의 테일러 근사</h2></div><button id="downloadButton" class="icon-button" title="그래프 PNG 저장" aria-label="그래프 PNG 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg></button></div>
+        <div class="plot-header"><div><div class="eyebrow">원 함수와 근사 함수 변화</div><h2 id="plotTitle">사인 함수의 테일러 근사</h2></div><button id="downloadButton" class="icon-button" title="그래프 PNG 저장" aria-label="그래프 PNG 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg></button></div>
         <div class="plot-legend"><span><i class="legend-line original"></i>원함수 f(x)</span><span><i class="legend-line taylor"></i>테일러 다항식 Tₙ(x)</span><span class="center-legend"><i></i>전개점</span></div>
         <div class="canvas-wrap" id="canvasWrap"><canvas id="graph" role="img" aria-label="원함수와 테일러 다항식 비교 그래프"></canvas><div id="hoverTip" class="hover-tip" hidden></div><div id="loadingOverlay" class="loading-overlay" hidden>테일러 계수를 계산하고 있어요…</div></div>
         <div id="errorGraphWrap" class="error-graph-wrap" hidden><div class="error-heading">절대오차 <span>|f(x) − Tₙ(x)| · 로그 눈금</span></div><canvas id="errorGraph" role="img" aria-label="절대오차 그래프"></canvas></div>
